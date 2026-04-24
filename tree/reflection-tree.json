@@ -1,0 +1,328 @@
+{
+  "meta": {
+    "name": "Daily Reflection Tree",
+    "version": "1.0.0",
+    "axes": [
+      {
+        "id": "axis1",
+        "label": "Locus of Control",
+        "poles": ["external", "internal"],
+        "sources": ["Rotter (1966) — Locus of Control", "Dweck (2006) — Growth Mindset"]
+      },
+      {
+        "id": "axis2",
+        "label": "Contribution Orientation",
+        "poles": ["entitlement", "contribution"],
+        "sources": ["Campbell et al. (2004) — Psychological Entitlement Scale", "Organ (1988) — Organizational Citizenship Behavior"]
+      },
+      {
+        "id": "axis3",
+        "label": "Self-Transcendence",
+        "poles": ["self_centric", "altrocentric"],
+        "sources": ["Maslow (1969) — Theory Z / Self-Transcendence", "Batson (1991) — Empathy-Altruism / Perspective-Taking"]
+      }
+    ],
+    "scoring": {
+      "rule": "For each axis, net = sum(pole_B signals) - sum(pole_A signals). Route: net >= 2 -> pole_B; net <= -2 -> pole_A; else mixed.",
+      "poles_by_axis": {
+        "axis1": {"A": "external", "B": "internal"},
+        "axis2": {"A": "entitlement", "B": "contribution"},
+        "axis3": {"A": "self_centric", "B": "altrocentric"}
+      }
+    }
+  },
+  "start": "N01",
+  "nodes": [
+    {
+      "id": "N01",
+      "parentId": null,
+      "type": "start",
+      "text": "It's the end of the day. Before you close the laptop, take three slow breaths. We'll walk through a short reflection — no right answers, and nothing leaves this screen. Tap anything to begin.",
+      "target": "N02"
+    },
+    {
+      "id": "N02",
+      "parentId": "N01",
+      "type": "question",
+      "text": "As you close out today, which single word fits the day best?",
+      "options": [
+        {"label": "Productive",  "store_as": "opening_word", "value": "productive",  "target": "N03", "signals": []},
+        {"label": "Draining",    "store_as": "opening_word", "value": "draining",    "target": "N03", "signals": []},
+        {"label": "Frustrating", "store_as": "opening_word", "value": "frustrating", "target": "N03", "signals": []},
+        {"label": "Fulfilling",  "store_as": "opening_word", "value": "fulfilling",  "target": "N03", "signals": []},
+        {"label": "Ordinary",    "store_as": "opening_word", "value": "ordinary",    "target": "N03", "signals": []}
+      ]
+    },
+
+    {
+      "id": "N03",
+      "parentId": "N02",
+      "type": "question",
+      "text": "Think about the hardest moment of today — a '{opening_word}' day like this always has one. What sat at its core?",
+      "options": [
+        {"label": "A choice I made that I'd now make differently",           "store_as": "hard_moment", "value": "a choice I'd now make differently",            "target": "N04", "signals": ["axis1:internal", "axis1:internal"]},
+        {"label": "A gap in my own skill or preparation I noticed",          "store_as": "hard_moment", "value": "a gap in my own preparation",                  "target": "N04", "signals": ["axis1:internal"]},
+        {"label": "Something someone else did that caught me off guard",     "store_as": "hard_moment", "value": "something someone else did",                   "target": "N04", "signals": ["axis1:external"]},
+        {"label": "Circumstances outside anyone's hands (tech, timing, weather)", "store_as": "hard_moment", "value": "circumstances outside anyone's hands",    "target": "N04", "signals": ["axis1:external"]},
+        {"label": "Honestly, it was more draining than hard",                "store_as": "hard_moment", "value": "the day being draining rather than hard",      "target": "N04", "signals": []}
+      ]
+    },
+
+    {
+      "id": "N04",
+      "parentId": "N03",
+      "type": "question",
+      "text": "Now the other side. When today went well — even in a small way — what actually made it go well?",
+      "options": [
+        {"label": "I noticed something and acted on it",                    "store_as": "good_moment", "value": "noticing something and acting on it",    "target": "N05", "signals": ["axis1:internal", "axis1:internal"]},
+        {"label": "I asked for help and got it",                            "store_as": "good_moment", "value": "asking for help and getting it",         "target": "N05", "signals": ["axis1:internal"]},
+        {"label": "Someone else's work I happened to benefit from",         "store_as": "good_moment", "value": "someone else's work",                     "target": "N05", "signals": ["axis1:external"]},
+        {"label": "A process or plan already in place did the lifting",     "store_as": "good_moment", "value": "a process that was already in place",   "target": "N05", "signals": ["axis1:external"]},
+        {"label": "Honestly, it's hard to point to what specifically",      "store_as": "good_moment", "value": "something hard to name specifically",    "target": "N05", "signals": []}
+      ]
+    },
+
+    {
+      "id": "N05",
+      "parentId": "N04",
+      "type": "decision",
+      "text": "Routing on axis1 net signal.",
+      "routes": [
+        {"when": "axis1_net >= 2",  "target": "N07"},
+        {"when": "axis1_net <= -2", "target": "N06"},
+        {"when": "default",          "target": "N08"}
+      ]
+    },
+
+    {
+      "id": "N06",
+      "parentId": "N05",
+      "type": "reflection",
+      "text": "Looking across your answers, a lot of today sat outside your hands. That doesn't make the weight less real. But notice this: of the things that happened today, one of them — even a small one — carried your fingerprints. You chose '{hard_moment}' as the hardest piece; what's the 5% of that moment that was still yours? Sometimes locating a sliver of agency is how the next day begins differently.",
+      "target": "N09"
+    },
+    {
+      "id": "N07",
+      "parentId": "N05",
+      "type": "reflection",
+      "text": "Your answers show someone who sees themselves inside the day, not beside it. That's a quiet kind of strength — it's also how people grow, because a day you own is a day you can learn from. One caution to hold lightly: agency can tip into over-ownership. Not every piece of today was yours to fix. As the day ends, is there one thing you can set down?",
+      "target": "N09"
+    },
+    {
+      "id": "N08",
+      "parentId": "N05",
+      "type": "reflection",
+      "text": "Your day sat on a real boundary — some moments you shaped, some moments shaped you. Most days are like this, though we forget. The '{opening_word}' feeling often hides inside that boundary. Between the moment you acted and the moment you absorbed, which one would you like to carry into tomorrow?",
+      "target": "N09"
+    },
+
+    {
+      "id": "N09",
+      "parentId": null,
+      "type": "bridge",
+      "text": "Let's shift. We've looked at what happened to you and through you. Now, quietly: what happened between you and others?",
+      "target": "N10"
+    },
+
+    {
+      "id": "N10",
+      "parentId": "N09",
+      "type": "question",
+      "text": "Think of a moment today when someone — a colleague, customer, even a stranger — made your work easier. What was your inner response?",
+      "options": [
+        {"label": "I noticed and thanked them (out loud or in my head)",       "store_as": "receiving", "value": "noticing and thanking them",          "target": "N11", "signals": ["axis2:contribution", "axis2:contribution"]},
+        {"label": "I barely noticed — I was moving too fast",                  "store_as": "receiving", "value": "barely noticing, moving too fast",    "target": "N11", "signals": []},
+        {"label": "I expected it — that's their job",                           "store_as": "receiving", "value": "expecting it — that's their job",    "target": "N11", "signals": ["axis2:entitlement", "axis2:entitlement"]},
+        {"label": "I felt a little behind — now I owe them",                   "store_as": "receiving", "value": "feeling indebted",                    "target": "N11", "signals": ["axis2:entitlement"]},
+        {"label": "I can't think of a moment like that today",                 "store_as": "receiving", "value": "nothing I can point to today",        "target": "N11", "signals": []}
+      ]
+    },
+    {
+      "id": "N11",
+      "parentId": "N10",
+      "type": "question",
+      "text": "What did you give today that wasn't strictly required of you?",
+      "options": [
+        {"label": "Something specific — advice, help, time, attention",        "store_as": "giving", "value": "something specific — advice, help, time, attention",  "target": "N12", "signals": ["axis2:contribution", "axis2:contribution"]},
+        {"label": "My full effort on what I was already assigned",             "store_as": "giving", "value": "full effort on what I was already assigned",          "target": "N12", "signals": []},
+        {"label": "Honestly, not much — I had my own load",                    "store_as": "giving", "value": "not much — I had my own load",                         "target": "N12", "signals": ["axis2:entitlement"]},
+        {"label": "I wanted to but didn't have the space",                      "store_as": "giving", "value": "wanting to but not having the space",                 "target": "N12", "signals": []},
+        {"label": "The framing feels off — we all did our parts",              "store_as": "giving", "value": "the collective view — we all did our parts",          "target": "N12", "signals": ["axis2:contribution"]}
+      ]
+    },
+    {
+      "id": "N12",
+      "parentId": "N11",
+      "type": "question",
+      "text": "When you think about today's wins — big or small — which feels closer to true?",
+      "options": [
+        {"label": "Most of what went right, I earned",                         "store_as": "wins_framing", "value": "mostly earned",                          "target": "N13", "signals": ["axis2:entitlement", "axis2:entitlement"]},
+        {"label": "Most of what went right, I received",                       "store_as": "wins_framing", "value": "mostly received",                        "target": "N13", "signals": ["axis2:contribution", "axis2:contribution"]},
+        {"label": "A mix — I showed up and others met me there",               "store_as": "wins_framing", "value": "a mix of showing up and being met",      "target": "N13", "signals": ["axis2:contribution"]},
+        {"label": "I'm not sure anything 'went right' today",                  "store_as": "wins_framing", "value": "not sure anything went right today",     "target": "N13", "signals": []},
+        {"label": "The question feels strange — work is collective",           "store_as": "wins_framing", "value": "collective — work isn't individual",     "target": "N13", "signals": ["axis2:contribution"]}
+      ]
+    },
+
+    {
+      "id": "N13",
+      "parentId": "N12",
+      "type": "decision",
+      "text": "Routing on axis2 net signal.",
+      "routes": [
+        {"when": "axis2_net >= 2",  "target": "N15"},
+        {"when": "axis2_net <= -2", "target": "N14"},
+        {"when": "default",          "target": "N16"}
+      ]
+    },
+
+    {
+      "id": "N14",
+      "parentId": "N13",
+      "type": "reflection",
+      "text": "Your answers lean toward what you earned rather than what you received. Earning is real — there's no shame in naming your own work. But a day's wins almost always rest on inputs you didn't generate: a colleague's earlier work, a system someone built, a small grace you didn't name. You described what you gave as '{giving}'. Can you point to one thing you used today that you didn't make?",
+      "target": "N17"
+    },
+    {
+      "id": "N15",
+      "parentId": "N13",
+      "type": "reflection",
+      "text": "You moved through today seeing what others gave and what you offered in return. That posture compounds — it's the trust that makes tomorrow's work lighter. One thing to hold: gratitude without record-keeping is a practice, not a feeling. Of the help you received ('{receiving}'), is there one thank-you you haven't actually said yet?",
+      "target": "N17"
+    },
+    {
+      "id": "N16",
+      "parentId": "N13",
+      "type": "reflection",
+      "text": "You're holding two truths at once: the day asked things of you, and the day gave things to you. Most ledgers don't balance neatly, and today's doesn't have to either. As the day ends, which is heavier in you right now — what you owe, or what you're owed?",
+      "target": "N17"
+    },
+
+    {
+      "id": "N17",
+      "parentId": null,
+      "type": "bridge",
+      "text": "One more shift. We've looked at what you owned and what you exchanged. Now, gently: who lives in the space between you and tomorrow?",
+      "target": "N18"
+    },
+
+    {
+      "id": "N18",
+      "parentId": "N17",
+      "type": "question",
+      "text": "When you picture tomorrow morning, whose face is the first to appear?",
+      "options": [
+        {"label": "My own — what I need to do, where I need to be",             "store_as": "first_face", "value": "my own",                     "target": "N19", "signals": ["axis3:self_centric", "axis3:self_centric"]},
+        {"label": "A specific teammate or colleague",                          "store_as": "first_face", "value": "a specific teammate",        "target": "N19", "signals": ["axis3:altrocentric", "axis3:altrocentric"]},
+        {"label": "A customer or someone I'm serving",                         "store_as": "first_face", "value": "a customer I serve",         "target": "N19", "signals": ["axis3:altrocentric", "axis3:altrocentric"]},
+        {"label": "A family member — partner, child, parent",                  "store_as": "first_face", "value": "a family member",            "target": "N19", "signals": ["axis3:altrocentric"]},
+        {"label": "Nobody yet — tomorrow is blank",                            "store_as": "first_face", "value": "nobody yet — tomorrow is blank", "target": "N19", "signals": []}
+      ]
+    },
+    {
+      "id": "N19",
+      "parentId": "N18",
+      "type": "question",
+      "text": "What would make tomorrow feel like a 'good' day to you?",
+      "options": [
+        {"label": "Getting through my list without surprises",                 "store_as": "good_tomorrow", "value": "getting through my list without surprises", "target": "N20", "signals": ["axis3:self_centric"]},
+        {"label": "Feeling proud of something I made",                         "store_as": "good_tomorrow", "value": "pride in something I made",                   "target": "N20", "signals": ["axis3:self_centric"]},
+        {"label": "A conversation that goes better than I expect",             "store_as": "good_tomorrow", "value": "a conversation going better than expected",   "target": "N20", "signals": ["axis3:altrocentric"]},
+        {"label": "Helping someone break through something",                   "store_as": "good_tomorrow", "value": "helping someone break through something",     "target": "N20", "signals": ["axis3:altrocentric", "axis3:altrocentric"]},
+        {"label": "The team doing well, even if I'm quiet in it",              "store_as": "good_tomorrow", "value": "the team doing well, even if I'm quiet",      "target": "N20", "signals": ["axis3:altrocentric", "axis3:altrocentric"]}
+      ]
+    },
+    {
+      "id": "N20",
+      "parentId": "N19",
+      "type": "question",
+      "text": "If someone on your team is visibly struggling tomorrow, what's your honest first move?",
+      "options": [
+        {"label": "Offer to help — concretely",                                "store_as": "team_move", "value": "offering concrete help",                "target": "N21", "signals": ["axis3:altrocentric", "axis3:altrocentric"]},
+        {"label": "Ask how they are, without trying to fix",                   "store_as": "team_move", "value": "asking how they are, without fixing",  "target": "N21", "signals": ["axis3:altrocentric"]},
+        {"label": "Give them space — they'll ask if they need it",             "store_as": "team_move", "value": "giving them space",                    "target": "N21", "signals": []},
+        {"label": "Focus on my work so I don't add to the noise",              "store_as": "team_move", "value": "focusing on my own work",              "target": "N21", "signals": ["axis3:self_centric", "axis3:self_centric"]},
+        {"label": "Flag it upward so it gets addressed properly",              "store_as": "team_move", "value": "flagging it upward",                   "target": "N21", "signals": []}
+      ]
+    },
+
+    {
+      "id": "N21",
+      "parentId": "N20",
+      "type": "decision",
+      "text": "Routing on axis3 net signal.",
+      "routes": [
+        {"when": "axis3_net >= 2",  "target": "N23"},
+        {"when": "axis3_net <= -2", "target": "N22"},
+        {"when": "default",          "target": "N24"}
+      ]
+    },
+
+    {
+      "id": "N22",
+      "parentId": "N21",
+      "type": "reflection",
+      "text": "Your answers center tomorrow around your own arc — your list, your feeling, your peace. That isn't selfish; it's orientation, and it's often what a tired person needs. But consider: the fastest way to have a good day is often to spend ten minutes making someone else's 5% easier. If you wanted to do that tomorrow, who's the first person who comes to mind?",
+      "target": "N25"
+    },
+    {
+      "id": "N23",
+      "parentId": "N21",
+      "type": "reflection",
+      "text": "You see other people in tomorrow — '{first_face}', a teammate, a customer, a colleague struggling. That outward gaze is rare and quietly valuable. One thing to hold: you're also a someone. Tomorrow's team includes you. What's one thing you need tomorrow that you haven't actually named?",
+      "target": "N25"
+    },
+    {
+      "id": "N24",
+      "parentId": "N21",
+      "type": "reflection",
+      "text": "You're holding yourself and others in the same frame — a harder stance than it looks, because most of us default to one side. As today closes, which pull feels stronger right now: taking care of yourself, or taking care of someone else? Neither is wrong; the question is which one you'll act on first.",
+      "target": "N25"
+    },
+
+    {
+      "id": "N25",
+      "parentId": null,
+      "type": "decision",
+      "text": "Route summary by overall profile signature.",
+      "routes": [
+        {"when": "profile == 'internal_contribution_altrocentric'", "target": "N26"},
+        {"when": "profile == 'external_entitlement_self_centric'",  "target": "N26"},
+        {"when": "default",                                          "target": "N26"}
+      ]
+    },
+
+    {
+      "id": "N26",
+      "parentId": "N25",
+      "type": "summary",
+      "text": "Here's what this walk surfaced.\n\nYou opened with '{opening_word}'. When I asked about the hardest moment, you named '{hard_moment}'; when I asked about what went well, you pointed to '{good_moment}'. On the axis of control, your answers read as {axis1_verdict} — {axis1_phrase}.\n\nWhen we turned to others, you described receiving as '{receiving}', giving as '{giving}', and framed the day's wins as '{wins_framing}'. On contribution, your answers read as {axis2_verdict} — {axis2_phrase}.\n\nWhen we looked toward tomorrow, the first face was '{first_face}', a good day would look like '{good_tomorrow}', and your instinct with a struggling teammate was '{team_move}'. On self-transcendence, your answers read as {axis3_verdict} — {axis3_phrase}.\n\nNo scores, no rankings. Just a shape of a day. Carry what's useful.",
+      "target": "N27"
+    },
+
+    {
+      "id": "N27",
+      "parentId": "N26",
+      "type": "end",
+      "text": "Close the laptop. Rest well. Tomorrow is a different day."
+    }
+  ],
+
+  "verdict_phrases": {
+    "axis1": {
+      "internal":  {"verdict": "leaning internal",  "phrase": "you saw yourself inside today's events, not beside them"},
+      "external":  {"verdict": "leaning external",  "phrase": "today largely happened to you, not through you"},
+      "mixed":     {"verdict": "mixed",              "phrase": "some moments you shaped, some shaped you"}
+    },
+    "axis2": {
+      "contribution": {"verdict": "leaning contribution", "phrase": "you tracked what you gave and what you received"},
+      "entitlement":  {"verdict": "leaning entitlement",   "phrase": "the frame was more what you earned than what you got"},
+      "mixed":        {"verdict": "mixed",                   "phrase": "the ledger didn't fully tip either way"}
+    },
+    "axis3": {
+      "altrocentric": {"verdict": "leaning altrocentric",  "phrase": "tomorrow's picture includes other people, not only you"},
+      "self_centric": {"verdict": "leaning self-centric",  "phrase": "tomorrow's picture is mostly about your own arc"},
+      "mixed":        {"verdict": "mixed",                   "phrase": "you held yourself and others in the same frame"}
+    }
+  }
+}
